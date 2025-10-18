@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Review - VideoReview</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components/buttons.css">
+    <link rel="stylesheet" href="css/components/forms.css">
+    <link rel="stylesheet" href="css/pages/review.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="review-layout">
+        <!-- Top Bar -->
+        <header class="review-header">
+            <div class="header-left">
+                <a href="dashboard.html" class="back-btn">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                    Back
+                </a>
+                <h1 class="video-title" id="videoTitle">Marketing Campaign - Final Cut</h1>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-secondary" id="shareBtn">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="5" r="2"/>
+                        <circle cx="5" cy="15" r="2"/>
+                        <circle cx="13" cy="15" r="2"/>
+                        <path d="M7 14l4-8M7 6l4 8"/>
+                    </svg>
+                    Share
+                </button>
+                <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="12" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="12" width="7" height="7" rx="1"/>
+                        <rect x="12" y="12" width="7" height="7" rx="1"/>
+                    </svg>
+                    Dashboard
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="review-main">
+            <!-- Video Player Section -->
+            <div class="video-section">
+                <div class="video-container">
+                    <video id="videoPlayer" class="video-player" controls>
+                        <source src="" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+
+                    <!-- Video placeholder for demo -->
+                    <div class="video-placeholder" id="videoPlaceholder">
+                        <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                            <circle cx="60" cy="60" r="60" fill="#ef4444" opacity="0.2"/>
+                            <path d="M45 30L90 60L45 90V30Z" fill="#ef4444"/>
+                        </svg>
+                        <p>Click to load demo video</p>
+                        <button class="btn btn-primary" id="loadDemoVideo">Load Sample Video</button>
+                    </div>
+
+                    <!-- Comment Markers on Video -->
+                    <div class="comment-markers" id="commentMarkers"></div>
+                </div>
+
+                <!-- Video Controls Info -->
+                <div class="video-info">
+                    <div class="video-metadata">
+                        <span class="metadata-item">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="8" cy="8" r="6"/>
+                                <path d="M8 4v4l3 2"/>
+                            </svg>
+                            <span id="videoDuration">0:00</span>
+                        </span>
+                        <span class="metadata-item">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 8.5V5a1 1 0 00-1-1H3a1 1 0 00-1 1v6a1 1 0 001 1h5"/>
+                                <circle cx="11" cy="11" r="3"/>
+                            </svg>
+                            1920x1080
+                        </span>
+                        <span class="metadata-item" id="commentCount">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 10a2 2 0 01-2 2H4l-2 2V4a2 2 0 012-2h8a2 2 0 012 2z"/>
+                            </svg>
+                            0 comments
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comments Sidebar -->
+            <aside class="comments-sidebar">
+                <div class="sidebar-header">
+                    <h2 class="sidebar-title">Comments</h2>
+                    <button class="btn btn-primary btn-small" id="addCommentBtn">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="8" y1="3" x2="8" y2="13"/>
+                            <line x1="3" y1="8" x2="13" y2="8"/>
+                        </svg>
+                        Add
+                    </button>
+                </div>
+
+                <!-- New Comment Form -->
+                <div class="new-comment-form" id="newCommentForm" style="display: none;">
+                    <div class="form-header">
+                        <h3>New Comment</h3>
+                        <button class="close-btn" id="closeCommentForm">×</button>
+                    </div>
+                    <div class="timestamp-display" id="timestampDisplay">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="8" cy="8" r="6"/>
+                            <path d="M8 4v4l3 2"/>
+                        </svg>
+                        <span id="currentTimestamp">0:00</span>
+                    </div>
+                    <textarea
+                        id="commentText"
+                        class="form-textarea"
+                        placeholder="Add your feedback..."
+                        rows="3"
+                    ></textarea>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary btn-small" id="cancelComment">Cancel</button>
+                        <button class="btn btn-primary btn-small" id="submitComment">Post Comment</button>
+                    </div>
+                </div>
+
+                <!-- Comments List -->
+                <div class="comments-list" id="commentsList">
+                    <div class="empty-state">
+                        <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" opacity="0.3">
+                            <path d="M48 32a2 2 0 01-2 2H18l-8 8V18a2 2 0 012-2h34a2 2 0 012 2z"/>
+                        </svg>
+                        <p>No comments yet</p>
+                        <p class="empty-state-hint">Click "Add" to leave feedback</p>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script src="js/review.js"></script>
+</body>
+</html>
