@@ -7,10 +7,15 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/components/buttons.css">
     <link rel="stylesheet" href="css/components/forms.css">
+    <link rel="stylesheet" href="css/components/drive-picker.css">
     <link rel="stylesheet" href="css/pages/review.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Google API Libraries -->
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
     <div class="review-layout">
@@ -63,8 +68,16 @@
                             <circle cx="60" cy="60" r="60" fill="#ef4444" opacity="0.2"/>
                             <path d="M45 30L90 60L45 90V30Z" fill="#ef4444"/>
                         </svg>
-                        <p>Click to load demo video</p>
-                        <button class="btn btn-primary" id="loadDemoVideo">Load Sample Video</button>
+                        <p>Load a video to start reviewing</p>
+                        <div style="display: flex; gap: 12px; margin-top: 16px;">
+                            <button class="btn btn-primary" id="loadFromDriveBtn">
+                                <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" style="margin-right: 8px;">
+                                    <path d="M6 2l-4 7h8l-4-7zm5 7l-3 5h10l-3-5h-4zm-8 0l-2 3.5L3 16h6l2-3.5L9 9H3z"/>
+                                </svg>
+                                Load from Google Drive
+                            </button>
+                            <button class="btn btn-secondary" id="loadDemoVideo">Load Sample Video</button>
+                        </div>
                     </div>
 
                     <!-- Comment Markers on Video -->
@@ -150,6 +163,64 @@
         </div>
     </div>
 
+    <!-- Google Drive Picker Modal -->
+    <div class="drive-modal" id="drivePickerModal">
+        <div class="drive-overlay" id="drivePickerOverlay"></div>
+        <div class="drive-picker-container">
+            <div class="drive-picker-header">
+                <h2 class="drive-picker-title">
+                    <svg class="drive-icon" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 2l-6 10h12l-6-10zm7 10l-4 7h14l-4-7h-6zm-11 0l-3 5 2 5h8l3-5-2-5H4z"/>
+                    </svg>
+                    Select Video from Google Drive
+                </h2>
+                <button class="drive-close-btn" id="drivePickerClose">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="drive-picker-toolbar" id="drivePickerToolbar" style="display: none;">
+                <input
+                    type="text"
+                    id="driveSearchInput"
+                    class="drive-search-input"
+                    placeholder="Search videos..."
+                />
+            </div>
+
+            <!-- Authentication Section -->
+            <div class="drive-auth-section" id="driveAuthSection">
+                <svg class="drive-auth-icon" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 2l-6 10h12l-6-10zm7 10l-4 7h14l-4-7h-6zm-11 0l-3 5 2 5h8l3-5-2-5H4z"/>
+                </svg>
+                <p class="drive-auth-text">Connect your Google Drive to browse and select videos</p>
+                <button class="btn btn-primary" id="connectDriveBtn" disabled>
+                    <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" style="margin-right: 8px;">
+                        <path d="M6 2l-4 7h8l-4-7zm5 7l-3 5h10l-3-5h-4zm-8 0l-2 3.5L3 16h6l2-3.5L9 9H3z"/>
+                    </svg>
+                    Initializing...
+                </button>
+            </div>
+
+            <!-- Files Section -->
+            <div class="drive-picker-content" id="driveFilesSection" style="display: none;">
+                <div id="driveFilesContent"></div>
+            </div>
+
+            <div class="drive-picker-footer">
+                <div class="drive-selected-info" id="driveSelectedInfo">No file selected</div>
+                <div class="drive-actions">
+                    <button class="btn btn-secondary" id="cancelDrivePickerBtn">Cancel</button>
+                    <button class="btn btn-primary" id="selectDriveFileBtn" disabled>Select Video</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/utils/googleDrive.js"></script>
+    <script src="js/utils/drivePicker.js"></script>
     <script src="js/review.js"></script>
 </body>
 </html>

@@ -22,6 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
     loadMockComments();
 
+    // Initialize Google Drive integration
+    initGoogleDriveIntegration();
+
     console.log('%c🎬 Video Review Page Loaded', 'color: #ef4444; font-size: 14px; font-weight: bold;');
 });
 
@@ -53,6 +56,12 @@ function setupEventListeners() {
     const loadDemoBtn = document.getElementById('loadDemoVideo');
     if (loadDemoBtn) {
         loadDemoBtn.addEventListener('click', loadDemoVideo);
+    }
+
+    // Load from Google Drive button
+    const loadFromDriveBtn = document.getElementById('loadFromDriveBtn');
+    if (loadFromDriveBtn) {
+        loadFromDriveBtn.addEventListener('click', openGoogleDrivePicker);
     }
 
     // Video player events
@@ -420,6 +429,132 @@ function loadMockComments() {
     updateCommentCount();
 }
 
+/**
+ * Initialize Google Drive Integration
+ */
+function initGoogleDriveIntegration() {
+    // Wait for Google API to load
+    if (typeof gapi !== 'undefined' && typeof google !== 'undefined') {
+        window.GoogleDrive.init().then(() => {
+            console.log('✅ Google Drive integration initialized');
+            window.initDrivePicker();
+        }).catch(err => {
+            console.error('Failed to initialize Google Drive:', err);
+        });
+    } else {
+        console.warn('Google API libraries not loaded yet, retrying...');
+        setTimeout(initGoogleDriveIntegration, 500);
+    }
+}
+
+/**
+ * Open Google Drive Picker
+ */
+function openGoogleDrivePicker() {
+    if (typeof window.openDrivePicker === 'function') {
+        window.openDrivePicker(handleDriveFileSelected);
+    } else {
+        alert('Google Drive picker is not ready yet. Please try again in a moment.');
+    }
+}
+
+/**
+ * Handle file selected from Google Drive
+ */
+function handleDriveFileSelected(file) {
+    console.log('Selected file from Drive:', file);
+
+    try {
+        // Get streaming URL
+        const streamUrl = window.GoogleDrive.getVideoStreamUrl(file.id);
+
+        // Update video title
+        const videoTitleEl = document.getElementById('videoTitle');
+        if (videoTitleEl) {
+            videoTitleEl.textContent = file.name;
+        }
+
+        // Load video
+        loadVideoFromUrl(streamUrl, file.name);
+
+        // Save to localStorage for persistence
+        const videoData = {
+            id: file.id,
+            name: file.name,
+            source: 'google_drive',
+            loadedAt: new Date().toISOString()
+        };
+        localStorage.setItem('currentVideo', JSON.stringify(videoData));
+
+    } catch (error) {
+        console.error('Error loading video from Drive:', error);
+        alert('Failed to load video from Google Drive. Please try again.');
+    }
+}
+
+/**
+ * Load video from URL
+ */
+function loadVideoFromUrl(url, title = '') {
+    console.log('Loading video from URL:', url);
+
+    videoPlayer.src = url;
+    videoPlaceholder.style.display = 'none';
+    videoPlayer.style.display = 'block';
+    videoPlayer.load();
+
+    // Update title if provided
+    if (title) {
+        const videoTitleEl = document.getElementById('videoTitle');
+        if (videoTitleEl) {
+            videoTitleEl.textContent = title;
+        }
+    }
+
+    // Add error handling
+    videoPlayer.addEventListener('error', (e) => {
+        console.error('Video player error:', e);
+        console.error('Error details:', videoPlayer.error);
+        alert('Failed to load video. The video might be too large or in an unsupported format.');
+    }, { once: true });
+
+    // Auto-play after loading
+    videoPlayer.addEventListener('loadeddata', () => {
+        console.log('Video loaded successfully!');
+        videoPlayer.play().catch(e => {
+            console.log('Auto-play prevented:', e);
+        });
+    }, { once: true });
+
+    // Log when video can play
+    videoPlayer.addEventListener('canplay', () => {
+        console.log('Video can play');
+    }, { once: true });
+}
+
+/**
+ * Load previously selected video on page load
+ */
+function loadPreviousVideo() {
+    try {
+        const videoData = localStorage.getItem('currentVideo');
+        if (!videoData) return;
+
+        const video = JSON.parse(videoData);
+
+        if (video.source === 'google_drive') {
+            // Need to re-authenticate and get fresh token
+            if (window.GoogleDrive && window.GoogleDrive.isAuthenticated()) {
+                const streamUrl = window.GoogleDrive.getVideoStreamUrl(video.id);
+                loadVideoFromUrl(streamUrl, video.name);
+            }
+        }
+    } catch (error) {
+        console.error('Error loading previous video:', error);
+    }
+}
+
 // Make functions globally available
 window.seekToComment = seekToComment;
 window.deleteComment = deleteComment;
+window.loadVideoFromUrl = loadVideoFromUrl;
